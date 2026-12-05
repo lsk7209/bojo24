@@ -14,7 +14,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { SectionHeader } from "@components/section-header";
-import { parseApplicationStatus } from "@lib/applicationStatus";
+import { getOfficialApplicationLinkLabel, parseApplicationStatus } from "@lib/applicationStatus";
 import { ShareButtons } from "@components/share-buttons";
 import type { BenefitListItem } from "@components/benefit-list-types";
 import { unstable_cache } from "next/cache";
@@ -243,11 +243,11 @@ export default async function BenefitDetailPage({ params }: PageParams) {
     detail?.detail?.["신청기한"] ||
     detail?.detail?.["접수기간"] ||
     detail?.detail?.["신청 기간"] ||
-    detail?.detail?.["사업기간"] ||
     detail?.list?.["신청기간"] ||
     detail?.list?.["신청기한"] ||
-    optimizedContent.sections.apply.deadline;
+    detail?.list?.["접수기간"];
   const applicationStatus = parseApplicationStatus(deadlineText);
+  const officialLinkLabel = getOfficialApplicationLinkLabel(applicationStatus.status);
   const relatedBenefits = await fetchRelatedBenefits(benefit.category || "", benefit.id);
 
   return (
@@ -688,8 +688,8 @@ export default async function BenefitDetailPage({ params }: PageParams) {
       {officialUrl !== "#" && (
         <FloatingActionButton
           href={officialUrl}
-          label="지금 신청하러 가기"
-          ariaLabel="공식 사이트로 이동"
+          label={officialLinkLabel}
+          ariaLabel={officialLinkLabel}
         />
       )}
 
