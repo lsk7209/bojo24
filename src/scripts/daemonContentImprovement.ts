@@ -14,7 +14,7 @@
 
 import "./loadScriptEnv";
 import fs from "fs";
-import { parseApplicationStatus } from "@lib/applicationStatus";
+import { parseApplicationStatus, type ApplicationStatusType } from "@lib/applicationStatus";
 import { resolveSiteUrl, buildCanonicalUrl } from "@lib/site";
 import { buildPostPath } from "@lib/postRouting";
 import { notifyIndexNow } from "@lib/search-indexing";
@@ -89,7 +89,8 @@ async function main() {
   // ── Step 1: 보조금 마감일 및 접수 상태 감사 ────────────────────────────
   console.log(`[Step 1] 최근 보조금 ${BATCH_LIMIT}건 마감 상태 및 D-Day 검사 시작...`);
 
-  const statusStats = {
+  const statusStats: Record<ApplicationStatusType, number> = {
+    upcoming: 0,
     always: 0,
     open: 0,
     closing_soon: 0,
@@ -146,7 +147,7 @@ async function main() {
           "";
         const parsed = parseApplicationStatus(deadlineText);
 
-        statusStats[parsed.status] = (statusStats[parsed.status] || 0) + 1;
+        statusStats[parsed.status] = statusStats[parsed.status] + 1;
 
         if (sampleReports.length < 5) {
           sampleReports.push({
@@ -163,7 +164,7 @@ async function main() {
   }
 
   console.log(`  - 검사 완료: ${auditedBenefitsCount}건`);
-  console.log(`  - 상태 분포: 상시 ${statusStats.always}건 | 접수중 ${statusStats.open}건 | 마감임박 ${statusStats.closing_soon}건 | 마감 ${statusStats.closed}건 | 확인필요 ${statusStats.unknown}건`);
+  console.log(`  - 상태 분포: 상시 ${statusStats.always}건 | 접수 예정 ${statusStats.upcoming}건 | 접수중 ${statusStats.open}건 | 마감임박 ${statusStats.closing_soon}건 | 마감 ${statusStats.closed}건 | 확인필요 ${statusStats.unknown}건`);
 
   // ── Step 2: 최근 6시간 내 공개된 예약 블로그 글 색인 알림 ─────────────
   console.log(`\n[Step 2] 최근 ${LOOKBACK_HOURS}시간 내 공개 전환된 블로그 글 확인...`);
@@ -230,6 +231,7 @@ async function main() {
 - **소요 시간**: ${durationSec}초
 - **보조금 상태 검사**: ${auditedBenefitsCount}건 검사 완료
   - 🟢 **상시 접수**: ${statusStats.always}건
+  - 🔵 **접수 예정**: ${statusStats.upcoming}건
   - 🔵 **접수중**: ${statusStats.open}건
   - 🟠 **마감 임박**: ${statusStats.closing_soon}건
   - ⚪ **접수 마감**: ${statusStats.closed}건
