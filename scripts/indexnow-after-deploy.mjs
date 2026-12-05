@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 const ALLOWED_ORIGINS = new Set(["https://bojo24.kr", "https://www.bojo24.kr"]);
 
 export async function pingAfterDeployment({
-  baseUrl, token, revision, fetchImpl = fetch, attempts = 6,
+  baseUrl = "https://bojo24.kr", token, revision, fetchImpl = fetch, attempts = 6,
   pause = () => new Promise((resolve) => setTimeout(resolve, 10_000)),
 }) {
   const origin = new URL(baseUrl).origin;
@@ -54,7 +54,7 @@ export async function pingAfterDeployment({
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   try {
     const result = await pingAfterDeployment({
-      baseUrl: process.env.INDEXNOW_SITE_URL || "https://www.bojo24.kr",
+      baseUrl: process.env.INDEXNOW_SITE_URL || undefined,
       token: process.env.INDEXNOW_PING_SECRET,
       revision: process.env.GITHUB_SHA,
     });

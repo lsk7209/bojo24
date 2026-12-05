@@ -5,7 +5,7 @@ import { pingAfterDeployment } from "./indexnow-after-deploy.mjs";
 const base = { baseUrl: "https://www.bojo24.kr", token: "mock-only", revision: "a".repeat(40), attempts: 1 };
 const json = (status, body) => Response.json(body, { status });
 
-for (const status of [404, 409]) {
+for (const status of [308, 404, 409]) {
   test(`does not POST when readiness replies ${status}`, async () => {
     const calls = [];
     const result = await pingAfterDeployment({ ...base, fetchImpl: async (url) => {
@@ -46,4 +46,14 @@ test("does not fall back to the legacy endpoint during rollback", async () => {
     "https://www.bojo24.kr/api/indexnow/readiness",
     "https://www.bojo24.kr/api/indexnow/readiness",
   ]);
+});
+
+test("uses the canonical apex origin unless configured otherwise", async () => {
+  const calls = [];
+  const result = await pingAfterDeployment({ ...base, baseUrl: undefined, fetchImpl: async (url, options) => {
+    calls.push([url, options.redirect]);
+    return json(409, { ready: false });
+  }});
+  assert.equal(result.skipped, true);
+  assert.deepEqual(calls, [["https://bojo24.kr/api/indexnow/readiness", "manual"]]);
 });
