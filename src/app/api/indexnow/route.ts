@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { publicEnv } from "@lib/env";
+import { matchesIndexNowRevision } from "@lib/indexnow-release";
 
 export const dynamic = "force-dynamic";
 
@@ -60,6 +61,12 @@ export async function POST(request: Request) {
   const authHeader = request.headers.get("authorization");
   if (authHeader !== `Bearer ${expectedToken}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // The deploy job supplies a revision to prevent a race after the readiness check.
+  const expectedRevision = request.headers.get("x-bojo24-expected-revision");
+  if (expectedRevision !== null && !matchesIndexNowRevision(expectedRevision)) {
+    return NextResponse.json({ ok: false, error: "Deployment revision not verified" }, { status: 409 });
   }
 
   let urls: string[] = [];

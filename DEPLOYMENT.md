@@ -205,3 +205,6 @@ npm run gen:gemini
 - [Supabase 문서](https://supabase.com/docs)
 - [Next.js 배포 가이드](https://nextjs.org/docs/deployment)
 
+### IndexNow 배포 확인
+
+운영 이미지에는 배포하는 Git 커밋의 전체 40자리 SHA를 런타임 `APP_REVISION`으로 전달하세요. GitHub Actions는 인증된 읽기 확인에서 운영 버전이 같은 커밋으로 확인된 경우에만 URL을 제출합니다. 변수가 없거나 배포가 아직 완료되지 않았으면 제출을 건너뜁니다. 오래된 서버, 부분 접수(HTTP 207), 검색엔진 거절을 성공으로 처리하지 않습니다.

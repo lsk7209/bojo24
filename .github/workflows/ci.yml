@@ -42,6 +42,9 @@ jobs:
           NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://bojo24.vercel.app' }}
         continue-on-error: true
 
+      - name: Test IndexNow deployment gating
+        run: node --test scripts/indexnow-after-deploy.test.mjs
+
       - name: Build
         run: npm run build
         env:
@@ -52,22 +55,21 @@ jobs:
           TURSO_AUTH_TOKEN: ${{ secrets.TURSO_AUTH_TOKEN || '' }}
           NEXT_PUBLIC_SITE_URL: ${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://bojo24.vercel.app' }}
 
-  # IndexNow 핑 — main 브랜치 배포 완료 후 Bing/Naver에 URL 변경 신고
   indexnow-ping:
-    name: IndexNow Ping (Bing + Naver)
+    name: IndexNow after verified deployment
     runs-on: ubuntu-latest
+    timeout-minutes: 4
     needs: lint-and-build
     if: github.ref == 'refs/heads/main' && github.event_name == 'push'
     steps:
-      - name: Wait for Vercel deployment (60s)
-        run: sleep 60
-
-      - name: Ping IndexNow API
-        run: |
-          curl -sf -X POST \
-            -H "Content-Type: application/json" \
-            -H "Authorization: Bearer ${{ secrets.INDEXNOW_PING_SECRET }}" \
-            "${{ secrets.NEXT_PUBLIC_SITE_URL || 'https://www.bojo24.kr' }}/api/indexnow" \
-            -d '{"urls":["https://www.bojo24.kr/","https://www.bojo24.kr/benefit","https://www.bojo24.kr/startup","https://www.bojo24.kr/blog"]}' \
-            || echo "IndexNow ping failed (non-fatal)"
-
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Check production revision and submit URLs
+        env:
+          INDEXNOW_PING_SECRET: ${{ secrets.INDEXNOW_PING_SECRET }}
+          INDEXNOW_SITE_URL: ${{ vars.INDEXNOW_SITE_URL }}
+        run: node scripts/indexnow-after-deploy.mjs
