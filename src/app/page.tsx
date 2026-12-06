@@ -7,7 +7,6 @@ import {
   faqItems,
   popularCategories,
   processSteps,
-  qualityPrinciples,
   userCases,
 } from "@lib/home-content";
 
@@ -95,9 +94,13 @@ export default function HomePage() {
           </div>
 
           <Card className="border-slate-200 bg-slate-50 p-6 shadow-none">
-            <p className="text-xs font-bold uppercase text-blue-700">검수 준비 기준</p>
+            <p className="text-xs font-bold uppercase text-blue-700">지원금 신청 전에 확인할 3가지</p>
             <div className="mt-5 space-y-4">
-              {qualityPrinciples.map((item) => (
+              {[
+                "신청 대상: 같은 이름의 사업이라도 거주 지역·연령·소득 조건이 다를 수 있습니다.",
+                "신청 기간: 상세에 기간이 없으면 모집 기관의 최신 공고를 확인하세요.",
+                "접수 방법: 온라인인지 방문 접수인지 확인하고, 공고에 적힌 서류와 발급 기준을 맞추세요.",
+              ].map((item) => (
                 <div key={item} className="flex gap-3">
                   <span className="mt-1 inline-flex h-6 w-6 flex-none items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
                     ✓
@@ -107,7 +110,7 @@ export default function HomePage() {
               ))}
             </div>
             <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4 text-sm leading-6 text-slate-600">
-              애드센스는 자동광고 방식으로 운영하며, 승인 전 빈 광고 영역이 본문보다 먼저 보이지 않게 구성합니다.
+              보조24는 공식 신청처가 아닙니다. 상세 페이지의 공식 안내 링크에서 접수 가능 여부를 마지막으로 확인하세요.
             </div>
           </Card>
         </div>
@@ -165,11 +168,10 @@ export default function HomePage() {
       <section aria-labelledby="trust-links" className="grid gap-4 lg:grid-cols-[1.1fr,0.9fr]">
         <Card className="border-slate-200 bg-white">
           <h2 id="trust-links" className="text-2xl font-bold text-slate-900">
-            사이트 신뢰도를 높이기 위해 공개한 페이지
+            출처와 잘못된 정보 정정 안내
           </h2>
           <p className="mt-4 text-sm leading-7 text-slate-600">
-            광고 검수 실패 사유 중 많은 부분이 운영 정보 부족, 얇은 홈 콘텐츠, 연락처 부재와 연결됩니다.
-            그래서 핵심 링크를 메인 화면에서 바로 노출합니다.
+            공식 공고와 다른 내용을 발견했다면 운영 원칙과 정정 문의 경로를 확인할 수 있습니다.
           </p>
           <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <Link href="/about" className="rounded-2xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-blue-50">
@@ -192,11 +194,10 @@ export default function HomePage() {
         </Card>
 
         <Card className="border-slate-200 bg-slate-900 text-white">
-          <p className="text-xs font-bold uppercase text-blue-200">Auto Ads Ready</p>
-          <h2 className="mt-3 text-2xl font-bold text-white">자동광고는 승인 이후에 자연스럽게 노출</h2>
+          <p className="text-xs font-bold uppercase text-blue-200">공식 공고 확인</p>
+          <h2 className="mt-3 text-2xl font-bold text-white">조건을 충족해도 신청이 가능한지 확인하세요</h2>
           <p className="mt-4 text-sm leading-7 text-slate-200">
-            현재 페이지는 콘텐츠와 신뢰 정보를 먼저 보여주도록 구성되어 있습니다. 애드센스 승인 뒤 자동광고가 켜져도
-            본문 탐색을 방해하지 않도록 빈 수동 슬롯 의존도를 낮춥니다.
+            신청 시점에 공고가 종료됐거나 세부 조건이 달라졌을 수 있습니다. 지원금 상세의 문의처 또는 공식 접수 안내를 이용하세요.
           </p>
         </Card>
       </section>
